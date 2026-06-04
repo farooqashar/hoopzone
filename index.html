@@ -3,17 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HoopZone — Basketball Central</title>
+<title>Knicks Central — New York Knicks</title>
 <style>
   :root {
-    --bg: #0e1116;
-    --surface: #181d26;
-    --surface-2: #20262f;
-    --line: #2a313c;
+    --bg: #0b1320;
+    --surface: #121d30;
+    --surface-2: #1a2740;
+    --line: #25344f;
     --text: #eef1f5;
-    --muted: #9aa4b2;
-    --accent: #ee6730;       /* basketball orange */
+    --muted: #9aa9c0;
+    --accent: #f58426;       /* Knicks orange */
     --accent-2: #ffb27a;
+    --blue: #006bb6;         /* Knicks blue */
     --win: #34d399;
     --live: #ff4d4d;
   }
@@ -49,7 +50,7 @@
   }
   .logo .ball::before { top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%); }
   .logo .ball::after { left: 0; right: 0; top: 50%; height: 2px; transform: translateY(-50%); }
-  .logo span { color: var(--accent); }
+  .logo span { color: var(--blue); }
   nav.links { display: flex; gap: 22px; margin-left: auto; }
   nav.links a {
     color: var(--muted); font-weight: 600; font-size: .95rem;
@@ -64,7 +65,7 @@
   }
   .hero-card {
     position: relative; overflow: hidden; border-radius: 18px;
-    background: linear-gradient(135deg, #2a1c12, #161a22 60%);
+    background: linear-gradient(135deg, #06375e, #0b1320 65%);
     border: 1px solid var(--line);
     padding: 48px 40px;
   }
@@ -95,6 +96,8 @@
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 14px; padding: 18px;
   }
+  .game.featured { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 8px 24px rgba(0,107,182,.18); }
+  .game.featured::before { content: "Featured"; display:block; font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
   .game .status {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: .72rem; font-weight: 700; text-transform: uppercase;
@@ -158,7 +161,7 @@
 <body>
 <header>
   <div class="nav">
-    <a href="#top" class="logo"><span class="ball"></span>Hoop<span>Zone</span></a>
+    <a href="#top" class="logo"><span class="ball"></span>Knicks<span>Central</span></a>
     <button class="menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
     <nav class="links">
       <a href="#scores" class="active">Scores</a>
@@ -171,15 +174,15 @@
 <main id="top">
   <div class="hero">
     <div class="hero-card">
-      <h1>Your daily courtside seat to the game.</h1>
-      <p>Live scores, league standings, and the stat leaders lighting up the hardwood — all in one place.</p>
-      <a href="#scores" class="cta">View today's games →</a>
+      <h1>Knicks at the Garden tonight.</h1>
+      <p>Live score, the Eastern Conference standings, and the Knicks stat leaders carrying the orange and blue — all in one place.</p>
+      <a href="#scores" class="cta">Go to the game →</a>
     </div>
   </div>
 
   <!-- Scores -->
   <section class="block" id="scores">
-    <div class="sec-head"><h2>Today's Games</h2><span class="tag">June 4, 2026 · mock data</span></div>
+    <div class="sec-head"><h2>Tonight's Game</h2><span class="tag">June 4, 2026 · Madison Square Garden · mock data</span></div>
     <div class="scores" id="scoreGrid"></div>
   </section>
 
@@ -196,44 +199,49 @@
 
   <!-- Players -->
   <section class="block" id="players">
-    <div class="sec-head"><h2>Stat Leaders</h2><span class="tag">Season averages</span></div>
+    <div class="sec-head"><h2>Knicks Stat Leaders</h2><span class="tag">Season averages</span></div>
     <div class="players" id="playerGrid"></div>
   </section>
 </main>
 
 <footer>
-  Built for hoops fans · HoopZone is a demo with mock data — no live feed connected.
+  Built for Knicks fans · Knicks Central is a demo with mock data — no live feed connected. Go Knicks! 🏀
 </footer>
 
 <script>
-  // ---- Mock data (no backend; clearly fictional teams/players) ----
-  const palette = ['#ee6730','#3b82f6','#a855f7','#10b981','#f59e0b','#ef4444','#14b8a6','#ec4899'];
+  // ---- Mock data (no backend; team records & player stats are illustrative) ----
+  const KNICKS = '#006bb6';
+  const palette = ['#006bb6','#007a33','#ce1141','#860038','#0e2240','#1d428a','#5d76a9','#98002e'];
   const c = i => palette[i % palette.length];
 
+  // The featured Knicks game sits first; a few other games round out the night.
   const games = [
-    { live:true, clock:"Q3 · 4:12", a:{n:"Riverside Rockets",ab:"RIV",s:78,i:0}, h:{n:"Capital Comets",ab:"CAP",s:81,i:1} },
-    { live:true, clock:"Q4 · 1:48", a:{n:"Harbor Hawks",ab:"HAR",s:95,i:2}, h:{n:"Summit Stags",ab:"SUM",s:92,i:3} },
-    { live:false, clock:"Final", a:{n:"Delta Dragons",ab:"DEL",s:104,i:4}, h:{n:"Metro Miners",ab:"MET",s:99,i:5} },
-    { live:false, clock:"Final / OT", a:{n:"Coastal Cobras",ab:"COA",s:112,i:6}, h:{n:"Valley Vipers",ab:"VAL",s:118,i:7} },
-    { live:false, clock:"7:30 PM ET", a:{n:"Pioneer Pumas",ab:"PIO",s:null,i:1}, h:{n:"Aurora Aces",ab:"AUR",s:null,i:3} },
+    { live:true, clock:"Q3 · 4:12", featured:true,
+      a:{n:"Boston Celtics",ab:"BOS",s:78,i:1}, h:{n:"New York Knicks",ab:"NYK",s:81,i:0} },
+    { live:true, clock:"Q4 · 1:48",
+      a:{n:"Miami Heat",ab:"MIA",s:95,i:2}, h:{n:"Philadelphia 76ers",ab:"PHI",s:92,i:4} },
+    { live:false, clock:"Final",
+      a:{n:"Milwaukee Bucks",ab:"MIL",s:104,i:3}, h:{n:"Cleveland Cavaliers",ab:"CLE",s:99,i:5} },
+    { live:false, clock:"7:30 PM ET",
+      a:{n:"Orlando Magic",ab:"ORL",s:null,i:6}, h:{n:"Atlanta Hawks",ab:"ATL",s:null,i:7} },
   ];
 
   const standings = [
-    { t:"Capital Comets", w:48, l:14, trend:"up" },
-    { t:"Valley Vipers", w:45, l:17, trend:"up" },
-    { t:"Harbor Hawks", w:41, l:21, trend:"down" },
-    { t:"Delta Dragons", w:38, l:24, trend:"up" },
-    { t:"Summit Stags", w:33, l:29, trend:"down" },
-    { t:"Metro Miners", w:29, l:33, trend:"down" },
-    { t:"Riverside Rockets", w:24, l:38, trend:"up" },
-    { t:"Pioneer Pumas", w:19, l:43, trend:"down" },
+    { t:"Boston Celtics", w:51, l:11, trend:"up" },
+    { t:"New York Knicks", w:47, l:15, trend:"up" },
+    { t:"Cleveland Cavaliers", w:44, l:18, trend:"up" },
+    { t:"Milwaukee Bucks", w:39, l:23, trend:"down" },
+    { t:"Orlando Magic", w:35, l:27, trend:"up" },
+    { t:"Philadelphia 76ers", w:31, l:31, trend:"down" },
+    { t:"Miami Heat", w:28, l:34, trend:"down" },
+    { t:"Atlanta Hawks", w:24, l:38, trend:"down" },
   ];
 
   const players = [
-    { n:"Marcus Vale", pos:"Guard · Comets", ppg:31.4, rpg:5.1, apg:8.7, i:1 },
-    { n:"Andre Castillo", pos:"Forward · Vipers", ppg:28.9, rpg:11.2, apg:3.4, i:7 },
-    { n:"Theo Brandt", pos:"Center · Hawks", ppg:24.1, rpg:13.6, apg:2.0, i:2 },
-    { n:"Jalen Frost", pos:"Guard · Dragons", ppg:26.7, rpg:4.3, apg:9.5, i:4 },
+    { n:"Jalen Brunson", pos:"Guard · Knicks", ppg:28.7, rpg:3.6, apg:7.5, i:0 },
+    { n:"Karl-Anthony Towns", pos:"Center · Knicks", ppg:24.4, rpg:12.8, apg:3.1, i:0 },
+    { n:"Mikal Bridges", pos:"Forward · Knicks", ppg:17.9, rpg:3.5, apg:3.7, i:0 },
+    { n:"OG Anunoby", pos:"Forward · Knicks", ppg:16.2, rpg:4.8, apg:2.4, i:0 },
   ];
 
   // ---- Render scores ----
@@ -247,7 +255,7 @@
         <span class="score">${tm.s === null ? '—' : tm.s}</span>
       </div>`;
     return `
-      <div class="game">
+      <div class="game ${g.featured?'featured':''}">
         <span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${g.clock}</span>
         ${row(g.a, aWin)}
         ${row(g.h, hWin)}
@@ -315,7 +323,7 @@
           <span class="name"><span class="badge" style="background:${c(tm.i)}">${tm.ab}</span>${tm.n}</span>
           <span class="score">${tm.s === null ? '—' : tm.s}</span>
         </div>`;
-      return `<div class="game"><span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${g.clock}</span>${row(g.a,aWin)}${row(g.h,hWin)}</div>`;
+      return `<div class="game ${g.featured?'featured':''}"><span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${g.clock}</span>${row(g.a,aWin)}${row(g.h,hWin)}</div>`;
     }).join('');
   }, 4000);
 </script>
