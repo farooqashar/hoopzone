@@ -126,9 +126,10 @@
   tbody tr:hover { background: var(--surface-2); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .rank { color: var(--muted); width: 28px; }
-  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .75rem; font-weight: 700; white-space: nowrap; }
   .pill.up { background: rgba(52,211,153,.15); color: var(--win); }
   .pill.down { background: rgba(255,77,77,.15); color: var(--live); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
   /* Players */
   .players { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 16px; }
@@ -227,14 +228,14 @@
   ];
 
   const standings = [
-    { t:"Boston Celtics", w:51, l:11, trend:"up" },
-    { t:"New York Knicks", w:47, l:15, trend:"up" },
-    { t:"Cleveland Cavaliers", w:44, l:18, trend:"up" },
-    { t:"Milwaukee Bucks", w:39, l:23, trend:"down" },
-    { t:"Orlando Magic", w:35, l:27, trend:"up" },
-    { t:"Philadelphia 76ers", w:31, l:31, trend:"down" },
-    { t:"Miami Heat", w:28, l:34, trend:"down" },
-    { t:"Atlanta Hawks", w:24, l:38, trend:"down" },
+    { t:"Boston Celtics", w:51, l:11, trend:"up", streak:"W4" },
+    { t:"New York Knicks", w:47, l:15, trend:"up", streak:"W3" },
+    { t:"Cleveland Cavaliers", w:44, l:18, trend:"up", streak:"W2" },
+    { t:"Milwaukee Bucks", w:39, l:23, trend:"down", streak:"L2" },
+    { t:"Orlando Magic", w:35, l:27, trend:"up", streak:"W1" },
+    { t:"Philadelphia 76ers", w:31, l:31, trend:"down", streak:"L3" },
+    { t:"Miami Heat", w:28, l:34, trend:"down", streak:"L1" },
+    { t:"Atlanta Hawks", w:24, l:38, trend:"down", streak:"L5" },
   ];
 
   const players = [
@@ -273,7 +274,7 @@
         <td class="num">${r.w}</td>
         <td class="num">${r.l}</td>
         <td class="num">${pct}</td>
-        <td class="num"><span class="pill ${r.trend}">${r.trend==='up'?'▲':'▼'}</span></td>
+        <td class="num"><span class="pill ${r.trend}"><span aria-hidden="true">${r.trend==='up'?'▲':'▼'} ${r.streak}</span><span class="sr-only">${r.streak[0]==='W'?'Won':'Lost'} ${r.streak.slice(1)} in a row</span></span></td>
       </tr>`;
   }).join('');
 
