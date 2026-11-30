@@ -162,8 +162,8 @@
 <header>
   <div class="nav">
     <a href="#top" class="logo"><span class="ball"></span>Knicks<span>Central</span></a>
-    <button class="menu-btn" aria-label="Toggle menu" aria-expanded="false">☰</button>
-    <nav class="links">
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">☰</button>
+    <nav class="links" id="site-nav">
       <a href="#scores" class="active">Scores</a>
       <a href="#standings">Standings</a>
       <a href="#players">Players</a>
@@ -294,13 +294,24 @@
   // ---- Mobile menu ----
   const btn = document.querySelector('.menu-btn');
   const links = document.querySelector('nav.links');
-  btn.addEventListener('click', () => {
-    const open = links.classList.toggle('open');
+  const setMenu = open => {
+    links.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', open);
-  });
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    btn.textContent = open ? '✕' : '☰';
+  };
+  const closeMenu = (refocus = links.contains(document.activeElement)) => {
+    if (!links.classList.contains('open')) return;
+    setMenu(false);
+    if (refocus) btn.focus({ preventScroll: true });
+  };
+  btn.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(true); });
+  document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeMenu(); });
+  window.addEventListener('scroll', () => closeMenu(), { passive: true });
   links.addEventListener('click', e => {
     if (e.target.tagName === 'A') {
-      links.classList.remove('open');
+      closeMenu(false);
       document.querySelectorAll('nav.links a').forEach(a => a.classList.remove('active'));
       e.target.classList.add('active');
     }
