@@ -120,6 +120,7 @@
   .team-row.winner .score { color: var(--win); }
 
   /* Standings */
+  .table-wrap { overflow-x: auto; border-radius: 14px; }
   table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 14px; overflow: hidden; }
   th, td { padding: 12px 16px; text-align: left; font-size: .92rem; }
   thead th { background: var(--surface-2); color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
@@ -158,6 +159,9 @@
     .hero h1 { font-size: 1.9rem; }
     .hero-card { padding: 32px 22px; }
     .sec-head { flex-wrap: wrap; row-gap: 4px; }
+    th, td { padding: 10px 6px; }
+    th:first-child, td:first-child { padding-left: 12px; }
+    th:last-child, td:last-child { padding-right: 12px; }
   }
 </style>
 </head>
@@ -192,12 +196,14 @@
   <!-- Standings -->
   <section class="block" id="standings">
     <div class="sec-head"><h2>League Standings</h2><span class="tag">Eastern Conference</span></div>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr><th class="rank">#</th><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">PCT</th><th class="num">Streak</th></tr>
       </thead>
       <tbody id="standingsBody"></tbody>
     </table>
+    </div>
   </section>
 
   <!-- Players -->
