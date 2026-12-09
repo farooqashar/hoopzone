@@ -295,6 +295,18 @@
       </div>
     </div>`).join('');
 
+  // ---- Highlight the nav link for the section in view ----
+  const navLinks = [...document.querySelectorAll('nav.links a')];
+  const navSections = navLinks.map(a => document.querySelector(a.hash));
+  const updateActive = () => {
+    let i = 0;
+    navSections.forEach((sec, j) => { if (sec.getBoundingClientRect().top <= innerHeight / 4) i = j; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = navSections.length - 1;
+    navLinks.forEach((a, j) => a.classList.toggle('active', j === i));
+  };
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+
   // ---- Mobile menu ----
   const btn = document.querySelector('.menu-btn');
   const links = document.querySelector('nav.links');
@@ -320,18 +332,6 @@
       e.target.classList.add('active');
     }
   });
-
-  // ---- Highlight the nav link for the section in view ----
-  const navLinks = [...document.querySelectorAll('nav.links a')];
-  const navSections = navLinks.map(a => document.querySelector(a.hash));
-  const updateActive = () => {
-    let i = 0;
-    navSections.forEach((sec, j) => { if (sec.getBoundingClientRect().top <= innerHeight / 4) i = j; });
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = navSections.length - 1;
-    navLinks.forEach((a, j) => a.classList.toggle('active', j === i));
-  };
-  window.addEventListener('scroll', updateActive, { passive: true });
-  updateActive();
 
   // ---- Tiny "live" tick so scores feel alive ----
   setInterval(() => {
