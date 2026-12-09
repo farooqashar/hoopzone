@@ -219,9 +219,9 @@
 
   // The featured Knicks game sits first; a few other games round out the night.
   const games = [
-    { live:true, clock:"Q3 · 4:12", featured:true,
+    { live:true, q:3, secs:252, featured:true,
       a:{n:"Boston Celtics",ab:"BOS",s:78,i:1}, h:{n:"New York Knicks",ab:"NYK",s:81,i:0} },
-    { live:true, clock:"Q4 · 1:48",
+    { live:true, q:4, secs:108,
       a:{n:"Miami Heat",ab:"MIA",s:95,i:2}, h:{n:"Philadelphia 76ers",ab:"PHI",s:92,i:4} },
     { live:false, clock:"Final",
       a:{n:"Milwaukee Bucks",ab:"MIL",s:104,i:3}, h:{n:"Cleveland Cavaliers",ab:"CLE",s:99,i:5} },
@@ -249,21 +249,29 @@
 
   // ---- Render scores ----
   const scoreGrid = document.getElementById('scoreGrid');
-  scoreGrid.innerHTML = games.map(g => {
-    const decided = g.a.s !== null;
-    const aWin = decided && g.a.s > g.h.s, hWin = decided && g.h.s > g.a.s;
-    const row = (tm, win) => `
-      <div class="team-row ${win ? 'winner':''}">
-        <span class="name"><span class="badge" style="background:${c(tm.i)}">${tm.ab}</span>${tm.n}</span>
-        <span class="score">${tm.s === null ? '—' : tm.s}</span>
-      </div>`;
-    return `
-      <div class="game ${g.featured?'featured':''}">
-        <span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${g.clock}</span>
-        ${row(g.a, aWin)}
-        ${row(g.h, hWin)}
-      </div>`;
-  }).join('');
+  const clockText = g => {
+    if (!g.live) return g.clock;
+    const m = Math.floor(g.secs / 60), sec = String(g.secs % 60).padStart(2, '0');
+    return `${g.q > 4 ? 'OT' : 'Q' + g.q} · ${m}:${sec}`;
+  };
+  const renderScores = () => {
+    scoreGrid.innerHTML = games.map(g => {
+      const decided = g.a.s !== null;
+      const aWin = decided && g.a.s > g.h.s, hWin = decided && g.h.s > g.a.s;
+      const row = (tm, win) => `
+        <div class="team-row ${win ? 'winner':''}">
+          <span class="name"><span class="badge" style="background:${c(tm.i)}">${tm.ab}</span>${tm.n}</span>
+          <span class="score">${tm.s === null ? '—' : tm.s}</span>
+        </div>`;
+      return `
+        <div class="game ${g.featured?'featured':''}">
+          <span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${clockText(g)}</span>
+          ${row(g.a, aWin)}
+          ${row(g.h, hWin)}
+        </div>`;
+    }).join('');
+  };
+  renderScores();
 
   // ---- Render standings ----
   const sBody = document.getElementById('standingsBody');
@@ -320,26 +328,21 @@
     }
   });
 
-  // ---- Tiny "live" tick so scores feel alive ----
-  setInterval(() => {
+  // ---- Mock "live" clock: counts down each second, scores at a realistic pace, ends at Final ----
+  const ticker = setInterval(() => {
     games.filter(g => g.live).forEach(g => {
-      if (Math.random() > .6) {
+      if (Math.random() < .035) {
         const side = Math.random() > .5 ? g.a : g.h;
-        side.s += Math.random() > .5 ? 2 : 3;
+        side.s += Math.random() > .7 ? 3 : 2;
       }
+      if (g.secs > 0) g.secs--;
+      if (g.secs > 0) return;
+      if (g.q < 4 || g.a.s === g.h.s) { g.q++; g.secs = g.q > 4 ? 300 : 720; }  // next quarter, or overtime on a tie
+      else { g.live = false; g.clock = 'Final'; }
     });
-    // re-render only scores
-    scoreGrid.innerHTML = games.map(g => {
-      const decided = g.a.s !== null;
-      const aWin = decided && g.a.s > g.h.s, hWin = decided && g.h.s > g.a.s;
-      const row = (tm, win) => `
-        <div class="team-row ${win ? 'winner':''}">
-          <span class="name"><span class="badge" style="background:${c(tm.i)}">${tm.ab}</span>${tm.n}</span>
-          <span class="score">${tm.s === null ? '—' : tm.s}</span>
-        </div>`;
-      return `<div class="game ${g.featured?'featured':''}"><span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${g.clock}</span>${row(g.a,aWin)}${row(g.h,hWin)}</div>`;
-    }).join('');
-  }, 4000);
+    renderScores();
+    if (!games.some(g => g.live)) clearInterval(ticker);
+  }, 1000);
 </script>
 </body>
 </html>
