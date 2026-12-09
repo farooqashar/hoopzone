@@ -110,12 +110,13 @@
     animation: pulse 1.2s infinite;
   }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-  .team-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
-  .team-row .name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-  .team-row .badge {
+  .team-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; }
+  .team-row .name { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
+  .badge {
     width: 26px; height: 26px; border-radius: 7px; flex: none;
-    display: grid; place-items: center; font-size: .7rem; font-weight: 800; color: #0e1116;
+    display: grid; place-items: center; font-size: .7rem; font-weight: 800; letter-spacing: -.02em;
   }
+  td .badge { display: inline-grid; width: 24px; height: 24px; border-radius: 6px; font-size: .65rem; vertical-align: middle; margin-right: 8px; }
   .team-row .score { font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
   .team-row.winner .score { color: var(--win); }
 
@@ -214,37 +215,48 @@
 <script>
   // ---- Mock data (no backend; team records & player stats are illustrative) ----
   const KNICKS = '#006bb6';
-  const palette = ['#006bb6','#007a33','#ce1141','#860038','#0e2240','#1d428a','#5d76a9','#98002e'];
-  const c = i => palette[i % palette.length];
+  // One entry per team, keyed by the official NBA abbreviation. Badge text colour (fg) is
+  // chosen so every badge has at least 4.5:1 contrast with its team colour (bg).
+  const TEAMS = {
+    NYK: { n:"New York Knicks",     bg:'#006bb6', fg:'#ffffff' },  // 5.56:1
+    BOS: { n:"Boston Celtics",      bg:'#007a33', fg:'#ffffff' },  // 5.48:1
+    MIA: { n:"Miami Heat",          bg:'#98002e', fg:'#ffffff' },  // 8.84:1
+    PHI: { n:"Philadelphia 76ers",  bg:'#ed174c', fg:'#000000' },  // 4.83:1
+    MIL: { n:"Milwaukee Bucks",     bg:'#00471b', fg:'#ffffff' },  // 10.95:1
+    CLE: { n:"Cleveland Cavaliers", bg:'#860038', fg:'#ffffff' },  // 10.14:1
+    ORL: { n:"Orlando Magic",       bg:'#0077c0', fg:'#ffffff' },  // 4.77:1
+    ATL: { n:"Atlanta Hawks",       bg:'#c8102e', fg:'#ffffff' },  // 5.88:1
+  };
+  const badge = ab => `<span class="badge" style="background:${TEAMS[ab].bg};color:${TEAMS[ab].fg}">${ab}</span>`;
 
   // The featured Knicks game sits first; a few other games round out the night.
   const games = [
     { live:true, clock:"Q3 · 4:12", featured:true,
-      a:{n:"Boston Celtics",ab:"BOS",s:78,i:1}, h:{n:"New York Knicks",ab:"NYK",s:81,i:0} },
+      a:{ab:"BOS",s:78}, h:{ab:"NYK",s:81} },
     { live:true, clock:"Q4 · 1:48",
-      a:{n:"Miami Heat",ab:"MIA",s:95,i:2}, h:{n:"Philadelphia 76ers",ab:"PHI",s:92,i:4} },
+      a:{ab:"MIA",s:95}, h:{ab:"PHI",s:92} },
     { live:false, clock:"Final",
-      a:{n:"Milwaukee Bucks",ab:"MIL",s:104,i:3}, h:{n:"Cleveland Cavaliers",ab:"CLE",s:99,i:5} },
+      a:{ab:"MIL",s:104}, h:{ab:"CLE",s:99} },
     { live:false, clock:"7:30 PM ET",
-      a:{n:"Orlando Magic",ab:"ORL",s:null,i:6}, h:{n:"Atlanta Hawks",ab:"ATL",s:null,i:7} },
+      a:{ab:"ORL",s:null}, h:{ab:"ATL",s:null} },
   ];
 
   const standings = [
-    { t:"Boston Celtics", w:51, l:11, trend:"up", streak:"W4" },
-    { t:"New York Knicks", w:47, l:15, trend:"up", streak:"W3" },
-    { t:"Cleveland Cavaliers", w:44, l:18, trend:"up", streak:"W2" },
-    { t:"Milwaukee Bucks", w:39, l:23, trend:"down", streak:"L2" },
-    { t:"Orlando Magic", w:35, l:27, trend:"up", streak:"W1" },
-    { t:"Philadelphia 76ers", w:31, l:31, trend:"down", streak:"L3" },
-    { t:"Miami Heat", w:28, l:34, trend:"down", streak:"L1" },
-    { t:"Atlanta Hawks", w:24, l:38, trend:"down", streak:"L5" },
+    { ab:"BOS", w:51, l:11, trend:"up", streak:"W4" },
+    { ab:"NYK", w:47, l:15, trend:"up", streak:"W3" },
+    { ab:"CLE", w:44, l:18, trend:"up", streak:"W2" },
+    { ab:"MIL", w:39, l:23, trend:"down", streak:"L2" },
+    { ab:"ORL", w:35, l:27, trend:"up", streak:"W1" },
+    { ab:"PHI", w:31, l:31, trend:"down", streak:"L3" },
+    { ab:"MIA", w:28, l:34, trend:"down", streak:"L1" },
+    { ab:"ATL", w:24, l:38, trend:"down", streak:"L5" },
   ];
 
   const players = [
-    { n:"Jalen Brunson", pos:"Guard · Knicks", ppg:28.7, rpg:3.6, apg:7.5, i:0 },
-    { n:"Karl-Anthony Towns", pos:"Center · Knicks", ppg:24.4, rpg:12.8, apg:3.1, i:0 },
-    { n:"Mikal Bridges", pos:"Forward · Knicks", ppg:17.9, rpg:3.5, apg:3.7, i:0 },
-    { n:"OG Anunoby", pos:"Forward · Knicks", ppg:16.2, rpg:4.8, apg:2.4, i:0 },
+    { n:"Jalen Brunson", pos:"Guard · Knicks", ppg:28.7, rpg:3.6, apg:7.5, team:"NYK" },
+    { n:"Karl-Anthony Towns", pos:"Center · Knicks", ppg:24.4, rpg:12.8, apg:3.1, team:"NYK" },
+    { n:"Mikal Bridges", pos:"Forward · Knicks", ppg:17.9, rpg:3.5, apg:3.7, team:"NYK" },
+    { n:"OG Anunoby", pos:"Forward · Knicks", ppg:16.2, rpg:4.8, apg:2.4, team:"NYK" },
   ];
 
   // ---- Render scores ----
@@ -254,7 +266,7 @@
     const aWin = decided && g.a.s > g.h.s, hWin = decided && g.h.s > g.a.s;
     const row = (tm, win) => `
       <div class="team-row ${win ? 'winner':''}">
-        <span class="name"><span class="badge" style="background:${c(tm.i)}">${tm.ab}</span>${tm.n}</span>
+        <span class="name">${badge(tm.ab)}${TEAMS[tm.ab].n}</span>
         <span class="score">${tm.s === null ? '—' : tm.s}</span>
       </div>`;
     return `
@@ -272,7 +284,7 @@
     return `
       <tr>
         <td class="rank">${idx+1}</td>
-        <td><span class="badge" style="display:inline-grid;width:24px;height:24px;border-radius:6px;place-items:center;font-size:.65rem;font-weight:800;color:#0e1116;background:${c(idx)};vertical-align:middle;margin-right:8px">${r.t.split(' ').map(w=>w[0]).join('').slice(0,3)}</span>${r.t}</td>
+        <td>${badge(r.ab)}${TEAMS[r.ab].n}</td>
         <td class="num">${r.w}</td>
         <td class="num">${r.l}</td>
         <td class="num">${pct}</td>
@@ -284,7 +296,7 @@
   const pGrid = document.getElementById('playerGrid');
   pGrid.innerHTML = players.map(p => `
     <div class="player">
-      <div class="pic" style="background:${c(p.i)}">${p.n.split(' ').map(w=>w[0]).join('')}</div>
+      <div class="pic" style="background:${TEAMS[p.team].bg};color:${TEAMS[p.team].fg}">${p.n.split(' ').map(w=>w[0]).join('')}</div>
       <h3>${p.n}</h3>
       <div class="pos">${p.pos}</div>
       <div class="stat-line">
@@ -334,7 +346,7 @@
       const aWin = decided && g.a.s > g.h.s, hWin = decided && g.h.s > g.a.s;
       const row = (tm, win) => `
         <div class="team-row ${win ? 'winner':''}">
-          <span class="name"><span class="badge" style="background:${c(tm.i)}">${tm.ab}</span>${tm.n}</span>
+          <span class="name">${badge(tm.ab)}${TEAMS[tm.ab].n}</span>
           <span class="score">${tm.s === null ? '—' : tm.s}</span>
         </div>`;
       return `<div class="game ${g.featured?'featured':''}"><span class="status ${g.live?'live':''}">${g.live?'<span class="dot"></span>':''}${g.clock}</span>${row(g.a,aWin)}${row(g.h,hWin)}</div>`;
