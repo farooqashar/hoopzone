@@ -275,7 +275,7 @@
   };
   const renderScores = () => {
     scoreGrid.innerHTML = games.map(g => {
-      const decided = g.a.s !== null;
+      const decided = !g.live && g.a.s !== null;
       const aWin = decided && g.a.s > g.h.s, hWin = decided && g.h.s > g.a.s;
       const row = (tm, win) => `
         <div class="team-row ${win ? 'winner':''}">
