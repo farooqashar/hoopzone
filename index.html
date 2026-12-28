@@ -98,8 +98,8 @@
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 14px; padding: 18px;
   }
-  .game.featured { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 8px 24px rgba(0,107,182,.18); }
-  .game.featured::before { content: "Featured"; display:block; font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .game.featured { position: relative; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 8px 24px rgba(0,107,182,.18); }
+  .game.featured::before { content: "Featured"; position: absolute; top: 4px; right: 18px; font-size:.66rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--accent); }
   .game .status {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: .72rem; font-weight: 700; text-transform: uppercase;
